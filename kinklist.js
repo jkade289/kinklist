@@ -40,18 +40,9 @@ $(function(){
 
     var imgurClientId = '9db53e5936cd02f';
 
-    $("#listType").change(function() {
-        fileToRead = $("#listType").val() + '.txt';
-        $.get(fileToRead, function(data) {
-            $('#Kinks').text(data);
-            var selection = inputKinks.saveSelection();
-            var kinksText = $('#Kinks').val();
-            kinks = inputKinks.parseKinksText(kinksText);
-            inputKinks.fillInputList();
-        }, 'text');
+    // List type switching removed — Detailed only
+    // $("#listType").change(...) removed
 
-    }); 
-    
     inputKinks = {
         $columns: [],
         createCategory: function(name, fields){
@@ -690,8 +681,16 @@ $(function(){
         level[text] = cssClass;
     });
 
-    kinks = inputKinks.parseKinksText($('#Kinks').text().trim());
-    inputKinks.init();
+    // Always load the detailed list
+    $.get('detailed.txt', function(data) {
+        $('#Kinks').text(data);
+        kinks = inputKinks.parseKinksText(data.trim());
+        inputKinks.init();
+    }, 'text').fail(function() {
+        // Fallback to embedded content if detailed.txt fails
+        kinks = inputKinks.parseKinksText($('#Kinks').text().trim());
+        inputKinks.init();
+    });
 
     (function(){
         var $popup = $('#InputOverlay');
