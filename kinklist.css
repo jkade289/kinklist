@@ -1,6 +1,7 @@
 body {
 	font-family:'Verdana','Arial';
-	font-size:12px
+	font-size:12px;
+	overscroll-behavior: none; /* prevent bounce that can feel like reverse scroll */
 }
 
 h2 {

@@ -167,21 +167,33 @@ $(function(){
             $('#Export').on('click', inputKinks.export);
             $('#URL').on('click', function(){ this.select(); });
 
-            // On resize, redo columns
+            // On resize, redo columns only if the column count would actually change
+            // and restore scroll position so the page doesn't jump
             (function(){
-
                 var lastResize = 0;
+                var lastNumCols = 0;
+
                 $(window).on('resize', function(){
                     var curTime = (new Date()).getTime();
                     lastResize = curTime;
                     setTimeout(function(){
-                        if(lastResize === curTime) {
-                            inputKinks.fillInputList();
-                            inputKinks.parseHash();
-                        }
+                        if(lastResize !== curTime) return;
+
+                        // Calculate how many columns we would create right now
+                        var numCols = Math.floor((document.body.scrollWidth - 20) / 400);
+                        if(!numCols) numCols = 1;
+                        if(numCols > 4) numCols = 4;
+
+                        // Only rebuild if the column count actually changed
+                        if(numCols === lastNumCols) return;
+                        lastNumCols = numCols;
+
+                        var scrollY = window.scrollY || window.pageYOffset;
+                        inputKinks.fillInputList();
+                        inputKinks.parseHash();
+                        window.scrollTo(0, scrollY); // restore position
                     }, 500);
                 });
-
             })();
         },
         hashChars: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.=+*^!@",
